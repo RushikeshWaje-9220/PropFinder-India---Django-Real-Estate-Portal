@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}My Listings - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">My Property Listings</h3>
+        <a href="/properties/create/" class="btn btn-danger"><i class="fas fa-plus"></i> Add New</a>
+    </div>
+    <div class="row g-4">
+        {% for prop in properties %}
+        <div class="col-md-4">
+            <div class="card property-card h-100">
+                <div class="card-body">
+                    <span class="badge bg-{% if prop.status == 'active' %}success{% elif prop.status == 'sold' %}danger{% else %}secondary{% endif %} mb-2">{{ prop.get_status_display }}</span>
+                    <h6>{{ prop.title }}</h6>
+                    <p class="text-muted small">{{ prop.locality }}, {{ prop.city }}</p>
+                    <p class="price-tag">Rs. {{ prop.price|floatformat:0 }}</p>
+                    <p class="text-muted small"><i class="fas fa-eye"></i> {{ prop.views_count }} views</p>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2">
+                    <a href="/properties/{{ prop.pk }}/" class="btn btn-outline-primary btn-sm flex-fill">View</a>
+                    <a href="/properties/{{ prop.pk }}/edit/" class="btn btn-warning btn-sm flex-fill">Edit</a>
+                    <a href="/properties/{{ prop.pk }}/delete/" class="btn btn-outline-danger btn-sm flex-fill">Delete</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-home fa-3x text-muted mb-3 d-block"></i>
+            <p>You haven't listed any properties yet.</p>
+            <a href="/properties/create/" class="btn btn-danger">List Your First Property</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

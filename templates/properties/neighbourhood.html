@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Neighbourhood Analytics - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h2 class="fw-bold mb-2"><i class="fas fa-map-marked-alt text-danger"></i> Neighbourhood Analytics</h2>
+    <p class="text-muted mb-4">Explore infrastructure, safety, and amenity scores by locality.</p>
+    <form method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="city" class="form-control" placeholder="Search by city..." value="{{ city }}">
+            <button type="submit" class="btn btn-danger">Search</button>
+        </div>
+    </form>
+    <div class="row g-4">
+        {% for area in analytics %}
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white">
+                    <h6 class="mb-0"><i class="fas fa-map-pin"></i> {{ area.locality }}, {{ area.city }}</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-school text-info"></i> Schools</span><strong>{{ area.schools_nearby }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-hospital text-danger"></i> Hospitals</span><strong>{{ area.hospitals_nearby }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-shopping-bag text-warning"></i> Malls</span><strong>{{ area.malls_nearby }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-subway"></i> Metro (km)</span><strong>{{ area.metro_distance_km }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-shield-alt text-success"></i> Safety Score</span>
+                        <strong>{{ area.safety_score }}/10</strong>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-rupee-sign text-primary"></i> Avg/sqft</span>
+                        <strong>Rs. {{ area.avg_price_per_sqft }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-map fa-3x text-muted mb-3 d-block"></i>
+            <h5>No analytics data available</h5>
+            <p class="text-muted">Admin can add neighbourhood data via the admin panel.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

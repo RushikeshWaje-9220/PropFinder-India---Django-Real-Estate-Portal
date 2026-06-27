@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:600px;">
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white"><h5 class="mb-0">My Profile</h5></div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }}
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-danger">Update Profile</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

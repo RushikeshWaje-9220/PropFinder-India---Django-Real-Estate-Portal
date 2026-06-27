@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}{{ property.title }} - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Images -->
+            {% if property.images.all %}
+            <div id="propCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+                <div class="carousel-inner rounded">
+                    {% for img in property.images.all %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ img.image.url }}" class="d-block w-100" style="height:400px;object-fit:cover;" alt="Property Image">
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#propCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                <button class="carousel-control-next" type="button" data-bs-target="#propCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+            </div>
+            {% endif %}
+
+            <!-- Details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            {% if property.is_verified %}<span class="badge bg-success">Verified</span>{% endif %}
+                            <span class="badge bg-primary ms-1">{{ property.get_listing_type_display }}</span>
+                            <h3 class="mt-2">{{ property.title }}</h3>
+                            <p class="text-muted"><i class="fas fa-map-marker-alt"></i> {{ property.address }}, {{ property.locality }}, {{ property.city }} - {{ property.pincode }}</p>
+                        </div>
+                        {% if user.is_authenticated %}
+                        <button class="btn btn-outline-danger" onclick="toggleSave({{ property.pk }})" id="saveBtn">
+                            <i class="fas fa-heart {% if is_saved %}text-danger{% endif %}"></i>
+                            {% if is_saved %}Saved{% else %}Save{% endif %}
+                        </button>
+                        {% endif %}
+                    </div>
+                    <h2 class="price-tag">Rs. {{ property.price|floatformat:0 }}</h2>
+                    <p class="text-muted">Rs. {{ property.price_per_sqft }}/sqft</p>
+
+                    <div class="row g-3 my-3 text-center">
+                        <div class="col-3 border-end">
+                            <i class="fas fa-bed fa-2x text-danger"></i>
+                            <p class="mb-0 fw-bold">{{ property.bedrooms }}</p>
+                            <small class="text-muted">Bedrooms</small>
+                        </div>
+                        <div class="col-3 border-end">
+                            <i class="fas fa-bath fa-2x text-danger"></i>
+                            <p class="mb-0 fw-bold">{{ property.bathrooms }}</p>
+                            <small class="text-muted">Bathrooms</small>
+                        </div>
+                        <div class="col-3 border-end">
+                            <i class="fas fa-ruler-combined fa-2x text-danger"></i>
+                            <p class="mb-0 fw-bold">{{ property.area_sqft }}</p>
+                            <small class="text-muted">Sqft</small>
+                        </div>
+                        <div class="col-3">
+                            <i class="fas fa-building fa-2x text-danger"></i>
+                            <p class="mb-0 fw-bold">{{ property.floor_number }}/{{ property.total_floors }}</p>
+                            <small class="text-muted">Floor</small>
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold">Description</h5>
+                    <p>{{ property.description }}</p>
+
+                    <h5 class="fw-bold mt-3">Amenities</h5>
+                    <div class="row g-2">
+                        {% if property.gym %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-dumbbell text-danger"></i> Gym</span></div>{% endif %}
+                        {% if property.swimming_pool %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-swimming-pool text-danger"></i> Pool</span></div>{% endif %}
+                        {% if property.security %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-shield-alt text-danger"></i> Security</span></div>{% endif %}
+                        {% if property.power_backup %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-bolt text-danger"></i> Power Backup</span></div>{% endif %}
+                        {% if property.lift %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-arrow-up text-danger"></i> Lift</span></div>{% endif %}
+                        {% if property.parking %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-parking text-danger"></i> Parking</span></div>{% endif %}
+                        {% if property.club_house %}<div class="col-4"><span class="badge bg-light text-dark"><i class="fas fa-home text-danger"></i> Club House</span></div>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investment Info -->
+            <div class="card shadow-sm mb-4 border-success">
+                <div class="card-header bg-success text-white"><h6 class="mb-0"><i class="fas fa-chart-line"></i> Investment Analysis (5 Years)</h6></div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h5 class="text-success">Rs. {{ investment.future_value|floatformat:0 }}</h5>
+                            <small class="text-muted">Expected Value</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-success">Rs. {{ investment.profit|floatformat:0 }}</h5>
+                            <small class="text-muted">Expected Profit</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-success">{{ investment.roi_percent }}%</h5>
+                            <small class="text-muted">ROI</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="mb-0 text-center"><strong>EMI (80% loan, 8.5%, 20 yrs):</strong> <span class="text-danger fw-bold">Rs. {{ emi|floatformat:0 }}/month</span></p>
+                </div>
+            </div>
+
+            <!-- Reviews -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header"><h6 class="mb-0">Reviews ({{ reviews.count }}) - Avg: {{ avg_rating }}/5</h6></div>
+                <div class="card-body">
+                    {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ review.user.username }}</strong>
+                            <span class="text-warning">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+                        </div>
+                        <p class="text-muted mb-0">{{ review.comment }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No reviews yet.</p>
+                    {% endfor %}
+                    {% if user.is_authenticated %}
+                    <form method="post" action="/properties/{{ property.pk }}/review/">
+                        {% csrf_token %}
+                        <div class="mb-2">{{ review_form.rating.label_tag }} {{ review_form.rating }}</div>
+                        <div class="mb-2">{{ review_form.comment.label_tag }} {{ review_form.comment }}</div>
+                        <button type="submit" class="btn btn-danger btn-sm">Add Review</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Contact Owner -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-danger text-white"><h6 class="mb-0">Contact Owner</h6></div>
+                <div class="card-body">
+                    <p><strong>{{ property.owner.get_full_name|default:property.owner.username }}</strong></p>
+                    <p class="text-muted"><i class="fas fa-user-tag"></i> {{ property.owner.get_user_type_display }}</p>
+                    {% if property.owner.phone %}<p><i class="fas fa-phone"></i> {{ property.owner.phone }}</p>{% endif %}
+                    {% if user.is_authenticated and user != property.owner %}
+                    <a href="/messages/conversation/{{ property.pk }}/{{ property.owner.pk }}/" class="btn btn-danger w-100 mb-2">
+                        <i class="fas fa-comment"></i> Send Message
+                    </a>
+                    {% elif not user.is_authenticated %}
+                    <a href="/accounts/login/" class="btn btn-outline-danger w-100">Login to Contact</a>
+                    {% endif %}
+                    <p class="text-muted small mt-2"><i class="fas fa-eye"></i> {{ property.views_count }} views</p>
+                </div>
+            </div>
+
+            <!-- Neighbourhood -->
+            {% if neighbourhood %}
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white"><h6 class="mb-0">Neighbourhood Analytics</h6></div>
+                <div class="card-body">
+                    <p><i class="fas fa-school text-info"></i> Schools: <strong>{{ neighbourhood.schools_nearby }}</strong></p>
+                    <p><i class="fas fa-hospital text-danger"></i> Hospitals: <strong>{{ neighbourhood.hospitals_nearby }}</strong></p>
+                    <p><i class="fas fa-shopping-bag text-warning"></i> Malls: <strong>{{ neighbourhood.malls_nearby }}</strong></p>
+                    <p><i class="fas fa-subway text-secondary"></i> Metro: <strong>{{ neighbourhood.metro_distance_km }} km</strong></p>
+                    <p><i class="fas fa-shield-alt text-success"></i> Safety Score: <strong>{{ neighbourhood.safety_score }}/10</strong></p>
+                    <p><i class="fas fa-rupee-sign text-primary"></i> Avg Price/sqft: <strong>Rs. {{ neighbourhood.avg_price_per_sqft }}</strong></p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Owner Listing -->
+            {% if user == property.owner %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <a href="/properties/{{ property.pk }}/edit/" class="btn btn-warning w-100 mb-2">Edit Listing</a>
+                    <a href="/properties/{{ property.pk }}/delete/" class="btn btn-outline-danger w-100">Delete Listing</a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+function toggleSave(propId) {
+    fetch('/properties/' + propId + '/save/', {
+        method: 'POST',
+        headers: {'X-CSRFToken': '{{ csrf_token }}'}
+    }).then(r => r.json()).then(data => {
+        const btn = document.getElementById('saveBtn');
+        btn.innerHTML = data.saved ? '<i class="fas fa-heart text-danger"></i> Saved' : '<i class="fas fa-heart"></i> Save';
+    });
+}
+</script>
+{% endblock %}

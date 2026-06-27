@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Inbox - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:700px;">
+    <h3 class="fw-bold mb-4"><i class="fas fa-envelope text-danger"></i> Message Inbox</h3>
+    {% for conv in conversations %}
+    <a href="/messages/conversation/{{ conv.property.pk }}/{{ conv.other.pk }}/" class="text-decoration-none">
+        <div class="card shadow-sm mb-3 hover-card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="bg-danger rounded-circle d-flex align-items-center justify-content-center" style="width:50px;height:50px;">
+                    <i class="fas fa-user text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">{{ conv.other.username }}</h6>
+                    <small class="text-muted"><i class="fas fa-building"></i> {{ conv.property.title }}</small>
+                    <p class="text-muted small mb-0">{{ conv.last_msg.content|truncatechars:60 }}</p>
+                </div>
+                <div class="ms-auto text-muted small">{{ conv.last_msg.created_at|date:"d M" }}</div>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3 d-block"></i>
+        <p class="text-muted">No messages yet. Browse properties and contact sellers!</p>
+        <a href="/properties/" class="btn btn-danger">Browse Properties</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Saved Properties - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5">
+    <h3 class="fw-bold mb-4"><i class="fas fa-heart text-danger"></i> Saved Properties</h3>
+    <div class="row g-4">
+        {% for item in saved %}
+        <div class="col-md-4">
+            <div class="card property-card h-100">
+                <div class="card-body">
+                    <h6>{{ item.property.title }}</h6>
+                    <p class="text-muted small">{{ item.property.locality }}, {{ item.property.city }}</p>
+                    <p class="price-tag">Rs. {{ item.property.price|floatformat:0 }}</p>
+                    <small class="text-muted">Saved on {{ item.saved_at|date:"d M Y" }}</small>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="/properties/{{ item.property.pk }}/" class="btn btn-outline-danger btn-sm w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-heart fa-3x text-muted mb-3 d-block"></i>
+            <p>No saved properties yet.</p>
+            <a href="/properties/" class="btn btn-danger">Browse Properties</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

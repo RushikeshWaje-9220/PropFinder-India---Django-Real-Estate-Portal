@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}PropFinder India - Buy, Sell, Rent Properties{% endblock %}
+{% block content %}
+<div class="hero text-white text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-3">Find Your Dream Property</h1>
+        <p class="lead mb-4">Search from thousands of verified properties across India</p>
+        <div class="card shadow-lg mx-auto" style="max-width:700px;">
+            <div class="card-body p-4">
+                <form method="get" action="/properties/">
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <select name="listing_type" class="form-select">
+                                <option value="">Buy / Rent</option>
+                                <option value="sale">Buy</option>
+                                <option value="rent">Rent</option>
+                                <option value="lease">Lease</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" name="city" class="form-control" placeholder="Enter City (e.g. Pune)">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="property_type" class="form-select">
+                                <option value="">All Types</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="house">House</option>
+                                <option value="villa">Villa</option>
+                                <option value="plot">Plot</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-4">
+    <div class="container text-center">
+        <div class="row">
+            <div class="col-md-3"><h3 class="text-danger fw-bold">10,000+</h3><p>Properties Listed</p></div>
+            <div class="col-md-3"><h3 class="text-danger fw-bold">50+</h3><p>Cities Covered</p></div>
+            <div class="col-md-3"><h3 class="text-danger fw-bold">5,000+</h3><p>Happy Customers</p></div>
+            <div class="col-md-3"><h3 class="text-danger fw-bold">99%</h3><p>Verified Listings</p></div>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <h2 class="fw-bold mb-4">Featured Properties</h2>
+    <div class="row g-4">
+        {% for prop in featured %}
+        <div class="col-md-4">
+            <div class="card property-card h-100">
+                {% if prop.images.first %}
+                <img src="{{ prop.images.first.image.url }}" class="card-img-top" style="height:200px;object-fit:cover;" alt="{{ prop.title }}">
+                {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center" style="height:200px;">
+                    <i class="fas fa-building text-white fa-3x"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    {% if prop.is_verified %}<span class="badge bg-success mb-2">Verified</span>{% endif %}
+                    <span class="badge bg-primary mb-2">{{ prop.get_listing_type_display }}</span>
+                    <h6 class="card-title">{{ prop.title }}</h6>
+                    <p class="text-muted small"><i class="fas fa-map-marker-alt"></i> {{ prop.locality }}, {{ prop.city }}</p>
+                    <p class="price-tag">Rs. {{ prop.price|floatformat:0 }}</p>
+                    <div class="d-flex gap-3 text-muted small">
+                        <span><i class="fas fa-bed"></i> {{ prop.bedrooms }} BHK</span>
+                        <span><i class="fas fa-bath"></i> {{ prop.bathrooms }}</span>
+                        <span><i class="fas fa-ruler-combined"></i> {{ prop.area_sqft }} sqft</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="/properties/{{ prop.pk }}/" class="btn btn-outline-danger btn-sm w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center text-muted py-5">
+            <i class="fas fa-building fa-3x mb-3 d-block"></i>
+            <p>No featured properties yet. <a href="/properties/create/">List yours!</a></p>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="/properties/" class="btn btn-danger btn-lg">View All Properties</a>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="fw-bold text-center mb-4">Tools You Won't Find Elsewhere</h2>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <i class="fas fa-robot fa-3x text-danger mb-3"></i>
+                    <h5>AI Price Predictor</h5>
+                    <p class="text-muted">Get ML-powered price estimates before buying or selling.</p>
+                    <a href="/price-predictor/" class="btn btn-outline-danger">Try Now</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <i class="fas fa-chart-line fa-3x text-danger mb-3"></i>
+                    <h5>Investment Calculator</h5>
+                    <p class="text-muted">Calculate ROI, EMI, and expected returns on property investment.</p>
+                    <a href="/investment-calculator/" class="btn btn-outline-danger">Calculate</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 p-4">
+                    <i class="fas fa-map-marked-alt fa-3x text-danger mb-3"></i>
+                    <h5>Neighbourhood Analytics</h5>
+                    <p class="text-muted">Schools, hospitals, safety scores and infrastructure data.</p>
+                    <a href="/neighbourhood/" class="btn btn-outline-danger">Explore</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

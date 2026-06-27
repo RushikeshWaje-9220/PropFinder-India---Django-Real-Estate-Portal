@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Investment Calculator - PropFinder India{% endblock %}
+{% block content %}
+<div class="container my-5" style="max-width:700px;">
+    <h2 class="fw-bold mb-2"><i class="fas fa-chart-line text-danger"></i> Investment Calculator</h2>
+    <p class="text-muted mb-4">Calculate expected ROI, EMI, and future property value.</p>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Property Price (Rs.)</label>
+                        <input type="number" name="price" class="form-control" value="5000000" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Investment Period (Years)</label>
+                        <input type="number" name="years" class="form-control" value="5" min="1" max="30">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Annual Appreciation (%)</label>
+                        <input type="number" name="appreciation" class="form-control" value="7" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Loan % of Price</label>
+                        <input type="number" name="loan_percent" class="form-control" value="80" max="90">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Interest Rate (%)</label>
+                        <input type="number" name="interest_rate" class="form-control" value="8.5" step="0.1">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Loan Tenure (Years)</label>
+                        <input type="number" name="loan_years" class="form-control" value="20" max="30">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-danger btn-lg w-100">Calculate Returns</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if result %}
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <div class="card border-success shadow-sm text-center p-4">
+                <h6 class="text-muted">Future Property Value</h6>
+                <h3 class="text-success">Rs. {{ result.future_value|floatformat:0 }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-primary shadow-sm text-center p-4">
+                <h6 class="text-muted">Expected Profit</h6>
+                <h3 class="text-primary">Rs. {{ result.profit|floatformat:0 }}</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-warning shadow-sm text-center p-4">
+                <h6 class="text-muted">Total ROI</h6>
+                <h3 class="text-warning">{{ result.roi_percent }}%</h3>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-danger shadow-sm text-center p-4">
+                <h6 class="text-muted">Monthly EMI</h6>
+                <h3 class="text-danger">Rs. {{ emi|floatformat:0 }}</h3>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
